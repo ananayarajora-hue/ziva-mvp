@@ -1,3 +1,5 @@
 storage/web-state.json
+storage/users.json
+storage/sessions.json
 node_modules/
 .DS_Store

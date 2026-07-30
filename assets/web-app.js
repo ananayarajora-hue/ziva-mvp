@@ -56,6 +56,7 @@
     let activeRoute = buildRoute(state.routeDestinationId);
     let mapInstance;
     let backendOnline = false;
+    let authUser = null;
 
     function h(value) {
         return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
@@ -72,10 +73,11 @@
 
     function saveState() {
         localStorage.setItem('zivaWebState', JSON.stringify(state));
-        if (backendOnline) {
+        if (backendOnline && authUser) {
             fetch('api/state', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
                 body: JSON.stringify(state)
             }).catch(() => {
                 backendOnline = false;
@@ -83,19 +85,57 @@
         }
     }
 
+    async function api(path, options = {}) {
+        const response = await fetch(path, {
+            credentials: 'same-origin',
+            ...options,
+            headers: {
+                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+                ...(options.headers || {})
+            }
+        });
+        let payload = null;
+        try {
+            payload = await response.json();
+        } catch (error) {
+            payload = {};
+        }
+        if (!response.ok) {
+            throw new Error(payload.error || 'Request failed');
+        }
+        return payload;
+    }
+
+    function applyServerState(nextState) {
+        if (!nextState) return;
+        Object.assign(state, nextState);
+        activeRoute = buildRoute(state.routeDestinationId);
+        localStorage.setItem('zivaWebState', JSON.stringify(state));
+    }
+
     async function hydrateBackend() {
         try {
-            const response = await fetch('api/state', { cache: 'no-store' });
-            if (!response.ok) return;
-            const payload = await response.json();
-            if (!payload?.state) return;
-            Object.assign(state, payload.state);
-            backendOnline = true;
-            activeRoute = buildRoute(state.routeDestinationId);
-            localStorage.setItem('zivaWebState', JSON.stringify(state));
+            const payload = await api('api/state', { cache: 'no-store' });
+            applyServerState(payload.state);
             render();
         } catch (error) {
+            if (backendOnline) renderAuth('login', 'Your session expired. Sign in again to continue.');
+        }
+    }
+
+    async function checkAuth() {
+        try {
+            const payload = await api('api/auth/me', { cache: 'no-store' });
+            backendOnline = true;
+            authUser = payload.user || null;
+            if (!authUser) {
+                renderAuth(routePage() === 'signup' ? 'signup' : 'login');
+                return;
+            }
+            await hydrateBackend();
+        } catch (error) {
             backendOnline = false;
+            render();
         }
     }
 
@@ -106,10 +146,8 @@
             return;
         }
         try {
-            const response = await fetch('api/reset', { method: 'POST' });
-            const payload = await response.json();
-            Object.assign(state, payload.state || loadState());
-            activeRoute = buildRoute(state.routeDestinationId);
+            const payload = await api('api/reset', { method: 'POST' });
+            applyServerState(payload.state || loadState());
             saveState();
             render('resource-requests');
         } catch (error) {
@@ -218,9 +256,22 @@
         render('planner');
     }
 
-    function actionResource(id, action, partner, nextPartner) {
+    async function actionResource(id, action, partner, nextPartner) {
         const request = state.requests.find((item) => item.id === id);
         if (!request) return;
+        if (backendOnline && authUser) {
+            try {
+                const payload = await api('api/resource-requests/action', {
+                    method: 'POST',
+                    body: JSON.stringify({ id, action, partner, nextPartner })
+                });
+                applyServerState(payload.state);
+                render('resource-requests');
+                return;
+            } catch (error) {
+                backendOnline = false;
+            }
+        }
         if (action === 'send') {
             request.status = `Request sent to ${partner}`;
             request.assignedPartner = partner;
@@ -245,9 +296,9 @@
         render('resource-requests');
     }
 
-    function requestForLocation(location) {
+    async function requestForLocation(location) {
         const key = resourceKeyForLocation(location);
-        state.requests.unshift({
+        const request = {
             id: `REQ-${Date.now().toString().slice(-6)}`,
             location: location.name,
             lat: location.lat,
@@ -260,15 +311,41 @@
             reason: reasonForLocation(location),
             status: 'Pending operator review',
             requestedAt: 'Demo now'
-        });
+        };
+        if (backendOnline && authUser) {
+            try {
+                const payload = await api('api/resource-requests', {
+                    method: 'POST',
+                    body: JSON.stringify(request)
+                });
+                applyServerState(payload.state);
+                window.location.hash = '#resource-requests';
+                return;
+            } catch (error) {
+                backendOnline = false;
+            }
+        }
+        state.requests.unshift(request);
         saveState();
         window.location.hash = '#resource-requests';
     }
 
     function renderNav(current) {
+        const account = authUser
+            ? `<div class="nav-account"><strong>${h(authUser.name)}</strong><span>${h(authUser.role)} · ${h(authUser.organisation)}</span><button type="button" id="logoutButton">Log out</button></div>`
+            : `<div class="nav-account"><strong>${backendOnline ? 'Signed out' : 'Static demo mode'}</strong><span>${backendOnline ? 'Authentication required' : 'Local browser state'}</span></div>`;
         const links = navItems.map(([id, label]) => `<a class="${current === id ? 'active' : ''}" href="#${id}">${label}</a>`).join('');
-        document.getElementById('appNav').innerHTML = links;
+        document.getElementById('appNav').innerHTML = `${links}${account}`;
         document.getElementById('mobileNav').innerHTML = [['dashboard', 'Dashboard'], ['mobile-app', 'App'], ['planner', 'Planner'], ['reports', 'Reports']].map(([id, label]) => `<a href="#${id}">${label}</a>`).join('');
+        document.getElementById('logoutButton')?.addEventListener('click', async () => {
+            try {
+                await api('api/auth/logout', { method: 'POST' });
+            } catch (error) {
+                // The local session is cleared even if the network request fails.
+            }
+            authUser = null;
+            renderAuth('login', 'You have been logged out.');
+        });
     }
 
     function pageHeader(eyebrow, title, action = '') {
@@ -370,7 +447,24 @@
             if (plan) { modal.remove(); setRoute(plan.dataset.plan); }
             if (request) { modal.remove(); requestForLocation(location); }
             if (review) {
-                if (!state.reviewedAlerts.includes(review.dataset.review)) state.reviewedAlerts.push(review.dataset.review);
+                const alertId = review.dataset.review;
+                if (backendOnline && authUser) {
+                    api('api/alerts/review', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: alertId })
+                    }).then((payload) => {
+                        applyServerState(payload.state);
+                        modal.remove();
+                        render('dashboard');
+                    }).catch(() => {
+                        if (!state.reviewedAlerts.includes(alertId)) state.reviewedAlerts.push(alertId);
+                        saveState();
+                        modal.remove();
+                        render('dashboard');
+                    });
+                    return;
+                }
+                if (!state.reviewedAlerts.includes(alertId)) state.reviewedAlerts.push(alertId);
                 saveState();
                 modal.remove();
                 render('dashboard');
@@ -399,7 +493,23 @@
         initMap();
         root.querySelectorAll('[data-destination]').forEach((button) => button.addEventListener('click', () => setRoute(button.dataset.destination)));
         document.getElementById('showRoute').addEventListener('click', () => { initMap(activeRoute); document.getElementById('mapTravelTime').textContent = formatMinutes(activeRoute.estimatedTravelMinutes); });
-        document.getElementById('approve').addEventListener('click', () => { state.approvedRoute = true; saveState(); render('planner'); });
+        document.getElementById('approve').addEventListener('click', async () => {
+            state.approvedRoute = true;
+            if (backendOnline && authUser) {
+                try {
+                    const payload = await api('api/route/approval', {
+                        method: 'POST',
+                        body: JSON.stringify({ approved: true, routeDestinationId: state.routeDestinationId })
+                    });
+                    applyServerState(payload.state);
+                } catch (error) {
+                    saveState();
+                }
+            } else {
+                saveState();
+            }
+            render('planner');
+        });
         document.getElementById('regenerate').addEventListener('click', () => { state.routeDestinationId = null; activeRoute = buildRoute(); saveState(); render('planner'); });
         document.getElementById('alternative').addEventListener('click', () => { if (activeRoute.alternative?.[0]) setRoute(activeRoute.alternative[0].id); });
     }
@@ -465,9 +575,24 @@
             const values = Object.fromEntries(new FormData(event.currentTarget).entries());
             if (values.resourceRequestNeeded === 'yes') {
                 const key = values.requestedResourceKey;
-                state.requests.unshift({ id: `REQ-${Date.now().toString().slice(-6)}`, location: values.location, lat: 10.3298, lng: 123.9144, resourceKey: key, resourceLabel: resourceLabel(key), quantity: Number(values.requestedQuantity || 1), urgency: values.priority, requestedBy: values.organisation, reason: values.resourceRequestReason, status: 'Pending operator review', requestedAt: 'Demo now' });
-                saveState();
-                document.getElementById('formStatus').textContent = 'Assessment submitted. Resource request sent to operations for AI matching.';
+                const request = { id: `REQ-${Date.now().toString().slice(-6)}`, location: values.location, lat: 10.3298, lng: 123.9144, resourceKey: key, resourceLabel: resourceLabel(key), quantity: Number(values.requestedQuantity || 1), urgency: values.priority, requestedBy: values.organisation, reason: values.resourceRequestReason, status: 'Pending operator review', requestedAt: 'Demo now' };
+                if (backendOnline && authUser) {
+                    api('api/resource-requests', {
+                        method: 'POST',
+                        body: JSON.stringify(request)
+                    }).then((payload) => {
+                        applyServerState(payload.state);
+                        document.getElementById('formStatus').textContent = 'Assessment submitted. Resource request sent to operations for AI matching.';
+                    }).catch(() => {
+                        state.requests.unshift(request);
+                        saveState();
+                        document.getElementById('formStatus').textContent = 'Assessment saved locally. Backend sync is unavailable.';
+                    });
+                } else {
+                    state.requests.unshift(request);
+                    saveState();
+                    document.getElementById('formStatus').textContent = 'Assessment submitted. Resource request sent to operations for AI matching.';
+                }
             } else {
                 document.getElementById('formStatus').textContent = 'Assessment submitted to the operations dashboard demo.';
             }
@@ -478,7 +603,61 @@
         root.innerHTML = `${pageHeader('Shared information', 'Latest cross-organisation updates')}<section class="filter-panel"><input placeholder="Filter by location"><input placeholder="Filter by organisation"><select><option>All categories</option><option>Medical</option><option>Water</option></select><button>Apply Filters</button></section><section class="card-grid">${reports.map((report) => `<article class="panel"><h2>${h(report.location)}</h2><p>${h(report.title)}</p><small>${h(report.organisation)} · ${h(report.source)} · ${h(report.updated)}</small></article>`).join('')}</section>`;
     }
 
+    function renderAuth(mode = 'login', message = '') {
+        document.getElementById('appNav').innerHTML = '';
+        document.getElementById('mobileNav').innerHTML = '';
+        const isSignup = mode === 'signup';
+        root.innerHTML = `
+            <section class="auth-shell">
+                <article class="panel auth-card">
+                    <p class="eyebrow">Ziva secure access</p>
+                    <h1>${isSignup ? 'Create account' : 'Sign in'}</h1>
+                    <p class="muted">${isSignup ? 'Create a demo account for operations, field reporting, or partner coordination.' : 'Use your Ziva demo account to access shared reports, inventory, and route approvals.'}</p>
+                    ${message ? `<p class="auth-message">${h(message)}</p>` : ''}
+                    <form id="authForm" class="auth-form">
+                        ${isSignup ? '<label>Name<input name="name" required autocomplete="name"></label>' : ''}
+                        <label>Email<input name="email" type="email" required autocomplete="email" value="${isSignup ? '' : 'manager@ziva.demo'}"></label>
+                        <label>Password<input name="password" type="password" required minlength="8" autocomplete="${isSignup ? 'new-password' : 'current-password'}" value="${isSignup ? '' : 'ZivaDemo123!'}"></label>
+                        ${isSignup ? '<label>Role<select name="role"><option value="operations-manager">Operations manager</option><option value="field-reporter">Field reporter</option><option value="partner">Partner organisation</option></select></label><label>Organisation<input name="organisation" value="Ziva Operations Desk"></label>' : ''}
+                        <button class="primary" type="submit">${isSignup ? 'Create Account' : 'Sign In'}</button>
+                    </form>
+                    <div class="auth-switch">
+                        ${isSignup ? '<span>Already have an account?</span><a href="#login">Sign in</a>' : '<span>Need an account?</span><a href="#signup">Create one</a>'}
+                    </div>
+                    <div class="reference-box">
+                        <span>Demo manager login</span>
+                        <strong>manager@ziva.demo / ZivaDemo123!</strong>
+                    </div>
+                </article>
+            </section>
+        `;
+        document.getElementById('authForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+            try {
+                const payload = await api(isSignup ? 'api/auth/signup' : 'api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(values)
+                });
+                authUser = payload.user;
+                backendOnline = true;
+                await hydrateBackend();
+                if (location.hash === '#login' || location.hash === '#signup') location.hash = '#dashboard';
+            } catch (error) {
+                renderAuth(mode, error.message);
+            }
+        });
+    }
+
     function render(page = routePage()) {
+        if (backendOnline && !authUser && !['login', 'signup'].includes(page)) {
+            renderAuth('login');
+            return;
+        }
+        if (page === 'login' || page === 'signup') {
+            renderAuth(page);
+            return;
+        }
         renderNav(page.startsWith('report-') ? 'reports' : page);
         if (page === 'dashboard') renderDashboard();
         else if (page === 'planner') renderPlanner();
@@ -500,6 +679,6 @@
     }
 
     window.addEventListener('hashchange', () => render());
-    render();
-    hydrateBackend();
+    root.innerHTML = '<section class="auth-shell"><article class="panel auth-card"><p class="eyebrow">Ziva</p><h1>Loading secure workspace</h1><p class="muted">Checking whether this demo has a backend session.</p></article></section>';
+    checkAuth();
 })();

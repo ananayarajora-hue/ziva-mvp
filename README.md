@@ -18,6 +18,10 @@ http://127.0.0.1:8092/
 
 The backend serves the web app and provides:
 
+- `POST /api/auth/signup` for creating demo users
+- `POST /api/auth/login` for starting an authenticated session
+- `POST /api/auth/logout` for ending a session
+- `GET /api/auth/me` for checking the current user
 - `GET /api/state` for shared dashboard/resource state
 - `PUT /api/state` for saving operator actions
 - `POST /api/resource-requests` for field resource requests
@@ -33,6 +37,27 @@ storage/web-state.json
 ```
 
 That file is ignored by Git so test/demo actions do not get committed.
+
+User accounts and login sessions are stored in ignored JSON files:
+
+```text
+storage/users.json
+storage/sessions.json
+```
+
+Passwords are hashed with Node's built-in crypto module before storage. The default seeded demo account is:
+
+```text
+Email: manager@ziva.demo
+Password: ZivaDemo123!
+Role: operations-manager
+```
+
+Roles:
+
+- `operations-manager` can approve routes, reset demo state, review alerts, and action resource requests.
+- `partner` can action resource requests and review alerts.
+- `field-reporter` can submit field resource requests.
 
 For a public team demo, deploy this repository as a Node web service on Render, Railway, Fly.io, or another host that can run:
 

@@ -33,6 +33,10 @@ h3 { font-size: 16px; }
 .sidebar nav { display: grid; gap: 8px; }
 .sidebar a { padding: 12px; border-radius: 8px; color: #d6e4f3; }
 .sidebar a.active, .sidebar a:hover { background: #d9ebfb; color: var(--blue); }
+.nav-account { display: grid; gap: 6px; margin-top: 14px; padding: 12px; border-top: 1px solid #123e69; color: #d6e4f3; }
+.nav-account strong { color: var(--white); line-height: 1.25; }
+.nav-account span { color: #a9bdd4; font-size: 12px; line-height: 1.35; }
+.nav-account button { min-height: 36px; padding: 7px 9px; background: #123e69; border-color: #28557d; color: var(--white); }
 .content { width: min(100%, 1480px); margin: 0 auto; padding: 24px; }
 
 .page-header, .section-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
@@ -212,6 +216,11 @@ td small { display: block; margin-top: 4px; }
 .phone-actions a { display: grid; place-items: center; min-height: 54px; padding: 10px; border-radius: 12px; background: var(--blue); color: var(--white); text-align: center; }
 .reference-box { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
 .reference-box strong { color: var(--blue); overflow-wrap: anywhere; font-size: 14px; }
+.auth-shell { display: grid; place-items: center; min-height: calc(100vh - 116px); }
+.auth-card { display: grid; gap: 14px; width: min(100%, 480px); }
+.auth-form { display: grid; gap: 12px; }
+.auth-message { padding: 10px 12px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; color: #71420b; font-weight: 700; }
+.auth-switch { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 
 .mobile-nav { display: none; }
 

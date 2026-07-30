@@ -1,4 +1,4 @@
-const ZIVA_CACHE = 'ziva-field-app-v5';
+const ZIVA_CACHE = 'ziva-field-app-v6';
 const ZIVA_ASSETS = [
     './',
     './index.html',
