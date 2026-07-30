@@ -1,0 +1,9 @@
+{
+    "name": "Ziva Field App",
+    "short_name": "Ziva Field",
+    "start_url": "mobile-app.php",
+    "display": "standalone",
+    "background_color": "#f7f9fb",
+    "theme_color": "#123a63",
+    "description": "Responder mobile reporting app preview for Ziva."
+}

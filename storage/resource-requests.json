@@ -1,0 +1,76 @@
+{
+    "requests": [
+        {
+            "id": "REQ-1001",
+            "location": "Barangay San Roque",
+            "lat": 10.3298,
+            "lng": 123.9144,
+            "resourceKey": "medical_kits",
+            "resourceLabel": "Responder medical kits",
+            "quantity": 12,
+            "urgency": "Critical",
+            "requestedBy": "Ziva Team Alpha",
+            "reason": "Responder team reports medical kits will run out within two hours.",
+            "status": "Pending operator review",
+            "requestedAt": "Today 08:35"
+        },
+        {
+            "id": "REQ-1002",
+            "location": "Barangay Mabini",
+            "lat": 10.3529,
+            "lng": 123.8921,
+            "resourceKey": "water_packs",
+            "resourceLabel": "Water purification packs",
+            "quantity": 150,
+            "urgency": "High",
+            "requestedBy": "Partner NGO: WaterAid Cebu",
+            "reason": "Water distribution stock is below half-day coverage.",
+            "status": "Pending operator review",
+            "requestedAt": "Today 09:10"
+        }
+    ],
+    "inventory": [
+        {
+            "key": "medical_vehicle",
+            "item": "4x4 Medical Response Unit",
+            "available": 1,
+            "deployed": 0,
+            "notes": "Ready for field movement"
+        },
+        {
+            "key": "utility_truck",
+            "item": "High-clearance utility truck",
+            "available": 1,
+            "deployed": 0,
+            "notes": "Use for partial roads"
+        },
+        {
+            "key": "medical_kits",
+            "item": "Responder medical kits",
+            "available": 18,
+            "deployed": 4,
+            "notes": "Prioritise urgent care sites"
+        },
+        {
+            "key": "water_packs",
+            "item": "Water purification packs",
+            "available": 240,
+            "deployed": 80,
+            "notes": "Suitable for Mabini route"
+        },
+        {
+            "key": "food_packs",
+            "item": "Food packs",
+            "available": 420,
+            "deployed": 160,
+            "notes": "Ready for partner delivery"
+        },
+        {
+            "key": "shelter_kits",
+            "item": "Shelter kits",
+            "available": 90,
+            "deployed": 35,
+            "notes": "Can support temporary shelter requests"
+        }
+    ]
+}
