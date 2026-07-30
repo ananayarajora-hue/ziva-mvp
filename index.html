@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ziva | Disaster Response Coordination</title>
+    <meta name="theme-color" content="#071f3a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="#dashboard">Ziva</a>
+        <p>Disaster-response coordination</p>
+        <span>Web app demo</span>
+    </header>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <nav id="appNav"></nav>
+        </aside>
+        <main id="appRoot" class="content"></main>
+    </div>
+    <nav id="mobileNav" class="mobile-nav"></nav>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/web-app.js"></script>
+</body>
+</html>

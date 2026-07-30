@@ -1,6 +1,7 @@
-const ZIVA_CACHE = 'ziva-field-app-v4';
+const ZIVA_CACHE = 'ziva-field-app-v5';
 const ZIVA_ASSETS = [
     './',
+    './index.html',
     './dashboard.php',
     './mobile-app.php',
     './mobile-assessment.php',
@@ -9,6 +10,7 @@ const ZIVA_ASSETS = [
     './reports.php',
     './assets/style.css',
     './assets/app.js',
+    './assets/web-app.js',
     './manifest.json'
 ];
 
@@ -25,6 +27,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./mobile-app.php')))
+        fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
     );
 });
