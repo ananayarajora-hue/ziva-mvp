@@ -1,0 +1,60 @@
+import { Download, FilePlus2, Smartphone } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+export default function ResponderAppPage() {
+  return (
+    <section className="page responder-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Field responder PWA</p>
+          <h1>Responder app preview</h1>
+        </div>
+        <Link className="button-link primary" to="/responder/report">
+          <FilePlus2 size={18} />
+          New assessment
+        </Link>
+      </div>
+
+      <div className="phone-demo-shell">
+        <div className="phone-frame">
+          <div className="phone-notch" />
+          <section className="phone-screen">
+            <header>
+              <span>Ziva Field</span>
+              <strong>Ready</strong>
+            </header>
+            <div className="phone-card urgent">
+              <span>Current task</span>
+              <strong>San Roque medical assessment</strong>
+              <small>Route approved · 58 min ETA</small>
+            </div>
+            <div className="phone-actions">
+              <Link to="/responder/report">Submit report</Link>
+              <button>Save offline draft</button>
+              <button>Request resources</button>
+            </div>
+            <div className="phone-card">
+              <span>Offline queue</span>
+              <strong>0 drafts waiting</strong>
+              <small>Uploads when signal returns</small>
+            </div>
+          </section>
+        </div>
+
+        <section className="panel responder-copy">
+          <Smartphone size={28} />
+          <h2>Separate mobile workflow</h2>
+          <p>
+            Responders use this PWA on phones to submit field assessments, evidence,
+            access/security updates, stock status, and resource requests. When the app is
+            deployed over HTTPS, phones can install it from the browser.
+          </p>
+          <div className="install-row">
+            <Download size={18} />
+            <span>Installable once hosted with the included manifest and service worker.</span>
+          </div>
+        </section>
+      </div>
+    </section>
+  )
+}

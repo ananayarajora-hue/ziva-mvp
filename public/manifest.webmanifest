@@ -1,0 +1,10 @@
+{
+  "name": "Ziva Field Response",
+  "short_name": "Ziva",
+  "start_url": "/responder",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#071f3a",
+  "description": "Field reporting and disaster-response coordination."
+}

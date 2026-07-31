@@ -2,4 +2,13 @@ storage/web-state.json
 storage/users.json
 storage/sessions.json
 node_modules/
+node_modules.incomplete*/
+.npm-cache/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
 .DS_Store
