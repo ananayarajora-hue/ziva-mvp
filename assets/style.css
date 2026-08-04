@@ -231,6 +231,7 @@ td small { display: block; margin-top: 4px; }
     .two-column, .three-column, .card-grid, .stats-grid, .summary-grid, .filter-panel, .app-preview-layout, .planner-columns, .planner-columns .summary-grid, .destination-grid, .analysis-overview, .analysis-stats, .recommendation-grid, .field-pair, .report-detail-layout, .detail-grid, .modal-actions { grid-template-columns: 1fr; }
     .mobile-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--navy); border-top: 1px solid #123e69; }
     .mobile-nav a { padding: 12px 4px; color: #d6e4f3; text-align: center; font-size: 13px; }
+    .mobile-nav a.active { background: #d9ebfb; color: var(--blue); font-weight: 800; }
     h1 { font-size: 25px; }
     .topbar { align-items: flex-start; flex-direction: column; gap: 6px; }
     .map, .map.tall { min-height: 420px; }

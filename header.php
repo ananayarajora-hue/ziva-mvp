@@ -1,5 +1,10 @@
 <?php
 $currentPage = basename($_SERVER['PHP_SELF']);
+$activePageMap = [
+    'report-details.php' => 'reports.php',
+    'mobile-assessment.php' => 'mobile-app.php',
+];
+$activePage = $activePageMap[$currentPage] ?? $currentPage;
 $navItems = [
     'dashboard.php' => 'Dashboard',
     'mobile-app.php' => 'Responder App',
@@ -32,7 +37,7 @@ $navItems = [
         <aside class="sidebar">
             <nav>
                 <?php foreach ($navItems as $href => $label): ?>
-                    <a class="<?php echo $currentPage === $href ? 'active' : ''; ?>" href="<?php echo $href; ?>"><?php echo $label; ?></a>
+                    <a class="<?php echo $activePage === $href ? 'active' : ''; ?>" href="<?php echo $href; ?>"><?php echo $label; ?></a>
                 <?php endforeach; ?>
             </nav>
         </aside>

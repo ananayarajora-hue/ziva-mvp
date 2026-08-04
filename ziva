@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CODEX_PNPM="/Users/ana/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/fallback/pnpm"
+
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # Load nvm for terminals that have not been reopened since installation.
+  . "$HOME/.nvm/nvm.sh"
+fi
+
+if command -v npm >/dev/null 2>&1; then
+  PKG="npm"
+elif command -v pnpm >/dev/null 2>&1; then
+  PKG="pnpm"
+elif [ -x "$CODEX_PNPM" ]; then
+  PKG="$CODEX_PNPM"
+else
+  echo "Node package manager not found. Install Node.js from https://nodejs.org or run: brew install node"
+  exit 1
+fi
+
+COMMAND="${1:-dev}"
+if [ "$#" -gt 0 ]; then
+  shift
+fi
+
+case "$COMMAND" in
+  install)
+    if [ "$PKG" = "npm" ]; then
+      "$PKG" install --no-audit --no-fund --loglevel=notice "$@"
+    else
+      "$PKG" install "$@"
+    fi
+    ;;
+  clean-install)
+    if [ -d node_modules ]; then
+      mv node_modules "node_modules.incomplete-$(date +%s)"
+    fi
+    if [ -f package-lock.json ]; then
+      mv package-lock.json "package-lock.incomplete-$(date +%s).json"
+    fi
+    if [ "$PKG" = "npm" ]; then
+      "$PKG" install --no-audit --no-fund --loglevel=notice "$@"
+    else
+      "$PKG" install "$@"
+    fi
+    ;;
+  test)
+    "$PKG" run test -- "$@"
+    ;;
+  build)
+    "$PKG" run build -- "$@"
+    ;;
+  dev)
+    VITE_DEMO_MODE="${VITE_DEMO_MODE:-true}" "$PKG" run dev -- "$@"
+    ;;
+  e2e)
+    "$PKG" run test:e2e -- "$@"
+    ;;
+  doctor)
+    echo "Package manager: $PKG"
+    "$PKG" --version
+    if command -v node >/dev/null 2>&1; then
+      printf "Node: "
+      node --version
+    fi
+    if [ -x node_modules/.bin/vite ] && [ -x node_modules/.bin/vitest ]; then
+      echo "Dependencies: installed"
+    else
+      echo "Dependencies: incomplete or missing"
+      echo "Run: ./ziva clean-install"
+    fi
+    ;;
+  *)
+    "$PKG" "$COMMAND" "$@"
+    ;;
+esac

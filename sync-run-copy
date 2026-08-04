@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEST="${1:-$HOME/ziva-mvp-run}"
+mkdir -p "$DEST"
+
+rsync -rtv \
+  --exclude node_modules \
+  --exclude 'node_modules.incomplete*' \
+  --exclude .npm-cache \
+  --exclude dist \
+  ./ "$DEST/"
+
+echo "Synced Ziva to $DEST"
+echo "Next:"
+echo "  cd \"$DEST\""
+echo "  ./ziva dev"

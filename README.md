@@ -1,168 +1,142 @@
-# Ziva MVP
+# Ziva
 
-Ziva is a simple disaster-response coordination web app prototype built with HTML, CSS, vanilla JavaScript, Leaflet, and a small Node backend for shared demo state.
+Ziva is a React and Supabase disaster-response coordination web app. It has a laptop operations dashboard and a separate phone responder app flow.
 
-## Full web app with backend
+## What It Includes
 
-Run the complete version from this folder:
+- Supabase Auth login and signup.
+- Supabase Postgres tables with row level security for reports, organisations, inventory, deployments, route plans, shared information, and resource requests.
+- Private Supabase Storage bucket for report evidence.
+- Realtime subscriptions for reports, route plans, inventory, deployments, alert reviews, and resource requests.
+- Automatic AI scan cards on the dashboard that continuously summarise critical needs, stale reports, blocked roads, resource requests, and stock risk.
+- Rule-based AI Planner for route suggestions using urgency, road status, distance, team vehicles, assignments, stale reports, and unreached communities.
+- Resource request workflow where operators send requests to AI-ranked partner organisations, partners can accept or reject, and accepted requests automatically update inventory and deployments.
+- Detailed mobile responder assessment form based on the original seven-step report format.
+- PWA manifest and service worker for installable phone use after HTTPS deployment.
 
-```bash
-npm start
-```
+## Local Setup
 
-Then open:
-
-```text
-http://127.0.0.1:8092/
-```
-
-The backend serves the web app and provides:
-
-- `POST /api/auth/signup` for creating demo users
-- `POST /api/auth/login` for starting an authenticated session
-- `POST /api/auth/logout` for ending a session
-- `GET /api/auth/me` for checking the current user
-- `GET /api/state` for shared dashboard/resource state
-- `PUT /api/state` for saving operator actions
-- `POST /api/resource-requests` for field resource requests
-- `POST /api/resource-requests/action` for send, reject, try next, and accept actions
-- `POST /api/alerts/review` for alert review status
-- `POST /api/route/approval` for manager route approval
-- `POST /api/reset` for resetting demo state
-
-Shared demo state is saved to:
-
-```text
-storage/web-state.json
-```
-
-That file is ignored by Git so test/demo actions do not get committed.
-
-User accounts and login sessions are stored in ignored JSON files:
-
-```text
-storage/users.json
-storage/sessions.json
-```
-
-Passwords are hashed with Node's built-in crypto module before storage. The default seeded demo account is:
-
-```text
-Email: manager@ziva.demo
-Password: ZivaDemo123!
-Role: operations-manager
-```
-
-Roles:
-
-- `operations-manager` can approve routes, reset demo state, review alerts, and action resource requests.
-- `partner` can action resource requests and review alerts.
-- `field-reporter` can submit field resource requests.
-
-For a public team demo, deploy this repository as a Node web service on Render, Railway, Fly.io, or another host that can run:
+Install dependencies:
 
 ```bash
-npm start
+npm install
 ```
 
-The app uses the host-provided `PORT` when deployed. No API keys, database credentials, or paid routing APIs are required.
-
-For local-only testing on some machines, you can bind to localhost:
+If your terminal says `npm: command not found`, use the included helper:
 
 ```bash
-HOST=127.0.0.1 npm start
+./ziva install
+./ziva test
+./ziva build
 ```
 
-## Fastest deployment path
+The helper will load `nvm` if it is installed, then use `npm`.
 
-Render is the simplest option for this prototype:
+Run each command one at a time. `./ziva dev` starts the local server and keeps running until you press `Control-C`.
 
-1. Push this repo to GitHub.
-2. Go to Render and create a new Web Service from the GitHub repo.
-3. Render can use `render.yaml`, or set:
-   - Runtime: Node
-   - Build command: leave blank
-   - Start command: `npm start`
-4. Deploy.
-5. Send the Render URL to the team.
-
-Use these routes on the deployed URL:
-
-```text
-/#dashboard
-/#planner
-/#resource-requests
-/#mobile-app
-/#mobile-report
-```
-
-## Shareable web app
-
-The static fallback version starts at:
-
-```text
-index.html
-```
-
-It can run on GitHub Pages, Netlify, Vercel static hosting, or any normal static web host. In static-only mode, each viewer gets their own browser-local demo state. Use the Node backend version above when your team needs shared resource request status and inventory changes.
-
-Recommended team demo URL after GitHub Pages is enabled:
-
-```text
-https://ananayarajora-hue.github.io/ziva-mvp/
-```
-
-Useful demo routes:
-
-```text
-/#dashboard
-/#planner
-/#reports
-/#resource-requests
-/#mobile-app
-/#mobile-report
-```
-
-Static-only demo state, such as reviewed alerts and resource request actions, is stored in the browser using localStorage.
-
-## Optional PHP prototype
-
-The original PHP prototype is still available for local comparison:
+If an install was interrupted and tests say `vite` or `vitest` cannot be found:
 
 ```bash
-php -S 0.0.0.0:8092
+./ziva doctor
+./ziva clean-install
+./ziva test
+./ziva build
 ```
 
-Laptop dashboard:
+Create `.env.local`:
+
+```bash
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
+VITE_DEMO_MODE=false
+```
+
+Run locally:
+
+```bash
+npm run dev
+```
+
+Open:
 
 ```text
-http://127.0.0.1:8092/dashboard.php
+http://127.0.0.1:8092
 ```
 
-Mobile field assessment on the same Wi-Fi:
+For a local UI demo without Supabase credentials:
+
+```bash
+VITE_DEMO_MODE=true npm run dev
+```
+
+Demo login:
 
 ```text
-http://YOUR-MAC-IP:8092/mobile-app.php
+manager@ziva.demo
+ZivaDemo123!
 ```
 
-Find your Mac IP in System Settings > Wi-Fi > Details, or run:
+Demo terminology:
+
+- `Barangay ...` = a community or affected location.
+- `Ziva Team ...` = an internal response team.
+- `Cebu Health Cluster`, `WaterAid Cebu`, and similar names = external partner organisations.
+- `Generate recommendation` opens the manual manager review view. The automatic scan is already running on the dashboard.
+
+## Supabase Setup
+
+1. Create a Supabase project.
+2. Open the Supabase SQL editor.
+3. Run `supabase/migrations/202607300001_initial_schema.sql`.
+4. Run `supabase/seed.sql` for demo operational data.
+5. In Supabase Auth, create an operations manager user.
+6. In the SQL editor, update that user's profile role:
+
+```sql
+update public.profiles
+set role = 'operations_manager',
+    organisation_id = '00000000-0000-4000-8000-000000000002'
+where id = '<auth-user-id>';
+```
+
+Public signup intentionally creates `field_reporter` users. Managers should promote users from the database or an admin tool.
+
+The seed file includes communities, organisations, inventory, reports, AI-recommended partner matches, and starter resource-request events so the database-backed product can be shown without entering data manually.
+
+## Main Routes
+
+```text
+/dashboard
+/planner
+/reports
+/resource-requests
+/inventory
+/organisations
+/shared-info
+/responder
+/responder/report
+```
+
+## Deployment
+
+Deploy as a static React app to Render Static Site, Vercel, Netlify, or GitHub Pages. The included `render.yaml` builds `dist` and rewrites routes back to `index.html`.
+
+Set these environment variables on the host:
 
 ```bash
-ipconfig getifaddr en0
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+VITE_DEMO_MODE=false
 ```
 
-## Shareable link without manual deployment
+After deployment, send your team the production URL. Laptop users can open `/dashboard`; phone users can open `/responder` and install it from the browser once hosted over HTTPS.
 
-For people outside your Wi-Fi, you need a temporary tunnel. Two common options:
+## Verification
 
 ```bash
-cloudflared tunnel --url http://localhost:8092
+npm run test
+npm run build
+npm run test:e2e
 ```
 
-or:
-
-```bash
-ngrok http 8092
-```
-
-The tunnel command gives you a public URL that you can send to people. Keep your laptop awake while they use it.
+The current sandbox blocked `npm install` with a DNS error, so dependency-based tests must be run from a machine with npm registry access.

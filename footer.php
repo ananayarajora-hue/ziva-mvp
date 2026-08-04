@@ -1,10 +1,10 @@
         </main>
     </div>
     <nav class="mobile-nav">
-        <a href="dashboard.php">Dashboard</a>
-        <a href="mobile-app.php">App</a>
-        <a href="ai-planner.php">Planner</a>
-        <a href="reports.php">Reports</a>
+        <a class="<?php echo $activePage === 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php">Dashboard</a>
+        <a class="<?php echo $activePage === 'mobile-app.php' ? 'active' : ''; ?>" href="mobile-app.php">App</a>
+        <a class="<?php echo $activePage === 'ai-planner.php' ? 'active' : ''; ?>" href="ai-planner.php">Planner</a>
+        <a class="<?php echo $activePage === 'reports.php' ? 'active' : ''; ?>" href="reports.php">Reports</a>
     </nav>
     <script>
         window.ZIVA_OPERATIONS_CENTRE = <?php echo json_encode($operationsCentre ?? null); ?>;
