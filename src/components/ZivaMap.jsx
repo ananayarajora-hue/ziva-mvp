@@ -1,4 +1,6 @@
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip } from 'react-leaflet'
+import { useState } from 'react'
+import { divIcon } from 'leaflet'
+import { MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip } from 'react-leaflet'
 
 const markerColors = {
   critical: '#c92a2a',
@@ -15,10 +17,33 @@ const layerColors = {
   Assessment: '#f2c94c',
 }
 
+const layerNames = ['Teams', 'Assessments', 'Risk zones', 'Resources']
+
 function markerClass(status) {
   if (status === 'critical') return 'critical'
   if (status === 'warning') return 'warning'
   return 'active'
+}
+
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
+function pulseIcon({ color, label = '', variant = 'location', selected = false }) {
+  const size = selected ? 38 : 32
+  return divIcon({
+    className: 'ziva-leaflet-icon',
+    html: `<span class="map-pulse-dot ${variant} ${selected ? 'selected' : ''}" style="--marker-color:${color}"><i>${escapeHtml(label)}</i></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
+    tooltipAnchor: [size / 2, 0],
+  })
 }
 
 function organisationLayer(organisation) {
@@ -40,6 +65,12 @@ export default function ZivaMap({
   height = 420,
   showOperationsOverlay = false,
 }) {
+  const [visibleLayers, setVisibleLayers] = useState({
+    Teams: true,
+    Assessments: true,
+    'Risk zones': true,
+    Resources: true,
+  })
   const routePoints = route?.stops?.length
     ? [
         [route.start.latitude, route.start.longitude],
@@ -50,10 +81,26 @@ export default function ZivaMap({
     .filter((organisation) => organisation.owner_type === 'external_partner')
     .filter((organisation) => organisation.status !== 'offline')
     .slice(0, 4)
-  const assessedCount = locations.filter((location) => location.assessed).length
-  const riskCount = locations.filter((location) =>
-    ['closed', 'unsafe'].includes(location.road_status),
-  ).length
+  const shownDeployments = showOperationsOverlay
+    ? activeDeployments.filter((organisation) => {
+        const layer = organisationLayer(organisation)
+        if (['Medical', 'Food', 'Relief'].includes(layer)) {
+          return visibleLayers.Resources
+        }
+        return visibleLayers.Teams
+      })
+    : activeDeployments
+  const shownLocations = locations.filter((location) => {
+    const routeStop = route?.stops?.find((stop) => stop.id === location.id)
+    if (routeStop) return true
+    const isRisk = ['closed', 'unsafe', 'partial'].includes(location.road_status)
+    if (isRisk && visibleLayers['Risk zones']) return true
+    return visibleLayers.Assessments && !isRisk
+  })
+
+  function toggleLayer(layer) {
+    setVisibleLayers((current) => ({ ...current, [layer]: !current[layer] }))
+  }
 
   return (
     <div
@@ -77,34 +124,29 @@ export default function ZivaMap({
           />
         )}
         {route?.start && (
-          <CircleMarker
-            center={[route.start.latitude, route.start.longitude]}
-            radius={13}
-            pathOptions={{ color: markerColors.start, fillColor: markerColors.start, fillOpacity: 1 }}
+          <Marker
+            position={[route.start.latitude, route.start.longitude]}
+            icon={pulseIcon({ color: markerColors.start, label: 'OC', variant: 'start', selected: true })}
           >
-            <Tooltip permanent direction="top">OC</Tooltip>
             <Popup>{route.start.name}</Popup>
-          </CircleMarker>
+          </Marker>
         )}
-        {locations.map((location) => {
+        {shownLocations.map((location) => {
           const routeStop = route?.stops?.find((stop) => stop.id === location.id)
           const selected = selectedLocationId === location.id || Boolean(routeStop)
           const color = markerColors[location.status] || markerColors.active
           return (
-            <CircleMarker
+            <Marker
               key={location.id}
-              center={[location.latitude, location.longitude]}
-              radius={selected ? 15 : 11}
-              eventHandlers={{ click: () => onLocationClick?.(location) }}
-              pathOptions={{
-                className: `pulse-marker ${markerClass(location.status)}`,
+              position={[location.latitude, location.longitude]}
+              icon={pulseIcon({
                 color,
-                fillColor: color,
-                fillOpacity: selected ? 0.95 : 0.75,
-                weight: selected ? 4 : 3,
-              }}
+                label: routeStop?.order || '',
+                variant: `location ${markerClass(location.status)}`,
+                selected,
+              })}
+              eventHandlers={{ click: () => onLocationClick?.(location) }}
             >
-              {routeStop && <Tooltip permanent>{routeStop.order}</Tooltip>}
               <Popup>
                 <strong>{location.name}</strong>
                 <br />
@@ -112,25 +154,18 @@ export default function ZivaMap({
                 <br />
                 Road: {location.road_status}
               </Popup>
-            </CircleMarker>
+            </Marker>
           )
         })}
         {showOperationsOverlay &&
-          activeDeployments.map((organisation) => {
+          shownDeployments.map((organisation) => {
             const layer = organisationLayer(organisation)
             const color = organisation.map_color || layerColors[layer] || '#7c3aed'
             return (
-              <CircleMarker
+              <Marker
                 key={organisation.id}
-                center={[organisation.latitude, organisation.longitude]}
-                radius={8}
-                pathOptions={{
-                  className: 'organisation-marker',
-                  color,
-                  fillColor: color,
-                  fillOpacity: 0.96,
-                  weight: 3,
-                }}
+                position={[organisation.latitude, organisation.longitude]}
+                icon={pulseIcon({ color, variant: `organisation ${layer.toLowerCase()}` })}
               >
                 <Tooltip direction="right" permanent>
                   {organisation.location_name}
@@ -142,7 +177,7 @@ export default function ZivaMap({
                   <br />
                   Status: {organisation.status}
                 </Popup>
-              </CircleMarker>
+              </Marker>
             )
           })}
       </MapContainer>
@@ -150,37 +185,35 @@ export default function ZivaMap({
         <>
           <div className="map-layer-panel">
             <span>Map layers</span>
-            <strong>Teams</strong>
-            <strong>Assessments</strong>
-            <strong>Risk zones</strong>
-            <strong>Resources</strong>
+            {layerNames.map((layer) => (
+              <button
+                key={layer}
+                type="button"
+                className={visibleLayers[layer] ? 'active' : ''}
+                onClick={() => toggleLayer(layer)}
+              >
+                {layer}
+              </button>
+            ))}
           </div>
-          <div className="map-deployment-panel">
-            <span>Deployments ({activeDeployments.length})</span>
-            {activeDeployments.map((organisation) => {
-              const layer = organisationLayer(organisation)
-              const color = organisation.map_color || layerColors[layer] || '#7c3aed'
-              return (
-                <p key={organisation.id}>
-                  <i style={{ background: color }} />
-                  <span>
-                    <strong>{organisation.activity_short || organisation.name}</strong>
-                    <small>{organisation.name}</small>
-                  </span>
-                </p>
-              )
-            })}
-          </div>
-          <div className="map-command-card">
-            <strong>Cebu operations</strong>
-            <span>Click markers for details</span>
-            <div>
-              <b>{activeDeployments.length}</b>
-              <b>{assessedCount}</b>
-              <b>{riskCount}</b>
+          {visibleLayers.Teams || visibleLayers.Resources ? (
+            <div className="map-deployment-panel">
+              <span>Deployments ({shownDeployments.length})</span>
+              {shownDeployments.map((organisation) => {
+                const layer = organisationLayer(organisation)
+                const color = organisation.map_color || layerColors[layer] || '#7c3aed'
+                return (
+                  <p key={organisation.id}>
+                    <i style={{ background: color }} />
+                    <span>
+                      <strong>{organisation.activity_short || organisation.name}</strong>
+                      <small>{organisation.name}</small>
+                    </span>
+                  </p>
+                )
+              })}
             </div>
-            <small>Deploy · Assess · Risks</small>
-          </div>
+          ) : null}
           <div className="map-legend-panel">
             <span className="online-dot">Online</span>
             <strong>Legend</strong>
