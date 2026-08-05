@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Save, Send } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Camera, Mic, Save, Send } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
@@ -331,6 +331,16 @@ export default function MobileAssessmentPage() {
               <label>Reason for request <textarea value={form.resourceRequestReason} onChange={(e) => setField('resourceRequestReason', e.target.value)} /></label>
             </div>
             <label>Photos or documents <input type="file" multiple accept="image/*,.pdf" onChange={(e) => setFiles([...e.target.files])} /></label>
+            <div className="evidence-shortcuts" aria-label="Evidence capture shortcuts">
+              <button type="button" onClick={() => setStatus('Camera capture shortcut ready for the deployed phone app.')}>
+                <Camera size={18} />
+                Camera
+              </button>
+              <button type="button" onClick={() => setStatus('Voice note shortcut ready for the deployed phone app.')}>
+                <Mic size={18} />
+                Voice note
+              </button>
+            </div>
             <label>Stock status <textarea value={form.stockStatus} onChange={(e) => setField('stockStatus', e.target.value)} /></label>
             <label>Notes <textarea value={form.submissionNotes} onChange={(e) => setField('submissionNotes', e.target.value)} /></label>
             <label>Source references <textarea value={form.sourceReferences} onChange={(e) => setField('sourceReferences', e.target.value)} /></label>

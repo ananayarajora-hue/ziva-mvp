@@ -435,6 +435,74 @@ export const demoReports = [
     notes: 'Valid restock request; lower urgency than active trauma reports.',
     submitted_at: ago(10),
   },
+  {
+    id: 'report-pasil',
+    reference_code: 'ZV-2026-005',
+    location_id: 'pasil',
+    location_name: 'Barangay Pasil',
+    latitude: 10.2943,
+    longitude: 123.8939,
+    organisation_id: 'org-redcross',
+    title: 'Evacuation access blocked',
+    source: 'Partner field report',
+    category: 'Evacuation',
+    priority: 'Critical',
+    verification_status: 'Verified',
+    report_status: 'open',
+    report_date: new Date().toISOString().slice(0, 10),
+    completed_by: 'Philippine Red Cross Flood Relief Alpha',
+    disaster_type: 'Flooding after typhoon',
+    population_total: 980,
+    population_affected: 760,
+    dead: 0,
+    injured: 7,
+    missing: 0,
+    displaced: 214,
+    population_source: 'Door-to-door rapid count and evacuation centre register',
+    affected_population_location: 'Pasil riverside blocks and temporary school shelter',
+    accessible: 'No',
+    road_status: 'closed',
+    road_access:
+      'Main road closed due to flooding. High-clearance vehicles cannot enter from the north; boat access is possible from the south quay.',
+    security_concerns:
+      'No active security incident reported. Crowd management needed around the shelter entrance.',
+    immediate_needs: [
+      {
+        category: 'Evacuation',
+        severity: 'Critical',
+        description: 'Evacuation support and dry shelter transfer',
+        people: 214,
+        items: ['Boat transfer support', 'Evacuation registration', 'Blankets', 'Lighting'],
+      },
+      {
+        category: 'Water and sanitation',
+        severity: 'High',
+        description: 'Safe drinking water for temporary shelter',
+        people: 760,
+        items: ['Water purification packs', 'Jerry cans', 'Hygiene kits'],
+      },
+    ],
+    vulnerable_groups: {
+      children: 236,
+      seniors: 91,
+      peopleWithDisabilities: 18,
+      pregnantLactating: 12,
+    },
+    response_actions: {
+      ngoResponse: 'Flood relief team is holding at the southern access point',
+      actionsCompleted: 'Initial shelter headcount',
+      actionsPlanned: 'Boat-supported evacuation and water distribution',
+    },
+    stock_status:
+      'Flood relief team has limited shelter stock and no spare water packs for a full 24-hour cycle.',
+    assigned_to: 'Philippine Red Cross Flood Relief Alpha',
+    next_action:
+      'Do not send a normal road team. Approve alternative south-quay access and request water packs from the nearest partner.',
+    notes:
+      'Main road is closed. AI should treat this as an alternative-route case and surface affected people, evacuation needs, and partner resource options before dispatch.',
+    submitted_at: ago(2),
+    verified_at: ago(1.8),
+  },
 ]
 
 export const demoInventory = [

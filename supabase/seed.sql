@@ -133,6 +133,26 @@ insert into public.reports (
     'Do not prioritise above San Roque unless new medical urgency appears.',
     'Valid restock request; lower urgency than active trauma reports.',
     now() - interval '10 hours', now() - interval '9 hours 40 minutes'
+  ),
+  (
+    '10000000-0000-4000-8000-000000000005', 'ZV-2026-005', 'pasil',
+    'Barangay Pasil', 10.2943, 123.8939,
+    '00000000-0000-4000-8000-000000000006', 'Evacuation access blocked',
+    'Partner field report', 'Evacuation', 'Critical', 'Verified', 'open', current_date,
+    'Philippine Red Cross Flood Relief Alpha', 'Flooding after typhoon',
+    980, 760, 7, 214,
+    'Door-to-door rapid count and evacuation centre register',
+    'Pasil riverside blocks and temporary school shelter', 'No', 'closed',
+    'Main road closed due to flooding. High-clearance vehicles cannot enter from the north; boat access is possible from the south quay.',
+    'No active security incident reported. Crowd management needed around the shelter entrance.',
+    '[{"category":"Evacuation","severity":"Critical","description":"Evacuation support and dry shelter transfer","people":214,"items":["Boat transfer support","Evacuation registration","Blankets","Lighting"]},{"category":"Water and sanitation","severity":"High","description":"Safe drinking water for temporary shelter","people":760,"items":["Water purification packs","Jerry cans","Hygiene kits"]}]',
+    '{"children":236,"seniors":91,"peopleWithDisabilities":18,"pregnantLactating":12}',
+    '{"ngoResponse":"Flood relief team is holding at the southern access point","actionsCompleted":"Initial shelter headcount","actionsPlanned":"Boat-supported evacuation and water distribution"}',
+    'Flood relief team has limited shelter stock and no spare water packs for a full 24-hour cycle.',
+    'Philippine Red Cross Flood Relief Alpha',
+    'Do not send a normal road team. Approve alternative south-quay access and request water packs from the nearest partner.',
+    'Main road is closed. AI should surface affected people, evacuation needs, and partner resource options before dispatch.',
+    now() - interval '2 hours', now() - interval '1 hour 48 minutes'
   )
 on conflict (id) do update set
   title = excluded.title,

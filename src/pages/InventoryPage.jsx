@@ -35,6 +35,7 @@ export default function InventoryPage() {
     locations,
     createRequest,
     updateInventoryItem,
+    rankPartners,
   } = useData()
   const [selectedStock, setSelectedStock] = useState(null)
   const [stockForm, setStockForm] = useState({ available: '', deployed: '', reserved: '' })
@@ -46,6 +47,26 @@ export default function InventoryPage() {
   const zivaDesk = organisations.find((organisation) => organisation.id === 'org-ziva-desk')
   const organisationsById = new Map(organisations.map((organisation) => [organisation.id, organisation]))
   const locationsById = new Map(locations.map((location) => [location.id, location]))
+  const incomingRecommended = incomingRequest ? rankPartners(incomingRequest)[0] : null
+
+  function stockRecommendation(key, label, summary, threshold) {
+    const quantity = Math.max(threshold, Math.ceil((threshold - summary.available) * 1.5))
+    const deliveryPoint = key === 'water_packs' ? 'mabini' : key === 'food_packs' ? 'talamban' : 'san-roque'
+    const partner = rankPartners({
+      location_id: deliveryPoint,
+      requesting_organisation_id: zivaDesk?.id,
+      resource_key: key,
+      resource_label: label,
+      quantity,
+      rejected_organisation_ids: [],
+    })[0]
+
+    if (!partner) {
+      return `AI flags this for immediate review. No nearby partner stock is currently recorded for ${label.toLowerCase()}.`
+    }
+
+    return `AI suggests requesting ${quantity.toLocaleString()} ${summary.unit} from ${partner.name}: ${partner.available.toLocaleString()} ${summary.unit} available, about ${partner.distance.toFixed(1)} km from the delivery point.`
+  }
 
   function openStockModal(item) {
     setSelectedStock(item)
@@ -127,7 +148,10 @@ export default function InventoryPage() {
               {critical && (
                 <div className="critical-stock-box">
                   <AlertTriangle size={17} />
-                  Below operating threshold. AI flags this for immediate review.
+                  <span>
+                    <strong>Below operating threshold.</strong>
+                    {stockRecommendation(key, label, summary, threshold)}
+                  </span>
                 </div>
               )}
               <div className="resource-card-actions">
@@ -154,6 +178,12 @@ export default function InventoryPage() {
                 ? ` ${incomingReport.population_affected.toLocaleString()} people affected.`
                 : ''}
             </p>
+            {incomingRecommended && (
+              <p className="ai-inline-note">
+                AI recommends {incomingRecommended.name}: {incomingRecommended.available.toLocaleString()} available,
+                {` ${incomingRecommended.distance.toFixed(1)} km from delivery point.`}
+              </p>
+            )}
           </div>
           <Link className="primary button-link" to={`/inventory/requests/${incomingRequest.id}`}>
             Review acceptance decision

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Route, Sparkles, XCircle } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import Badge from '../components/Badge.jsx'
 import { useData } from '../context/DataContext.jsx'
@@ -7,10 +7,31 @@ function countValue(value) {
   return value === null || value === undefined || value === '' ? 'Unknown' : value
 }
 
+function reportRouteSuggestion(report, location) {
+  const roadStatus = String(report.road_status || '').toLowerCase()
+  if (['closed', 'unsafe'].includes(roadStatus)) {
+    return `Main road access is ${roadStatus}. AI suggests holding normal road dispatch until an alternative access plan is approved. ${location?.road_warning || report.road_access || ''}`
+  }
+  if (roadStatus === 'partial') {
+    return `Use the alternate accessible route and confirm road/bridge status before departure. ${report.road_access || location?.road_warning || ''}`
+  }
+  return `Road route is usable for approved teams. ${report.road_access || location?.road_warning || ''}`
+}
+
+function reportResourceSuggestion(report) {
+  const criticalNeed = report.immediate_needs?.find((need) =>
+    ['Critical', 'High'].includes(need.severity),
+  )
+  const people = report.population_affected || criticalNeed?.people
+  const count = people ? `${people.toLocaleString()} people affected` : 'affected population count pending'
+  return `${criticalNeed?.category || report.category || 'Response'} support required, ${count}. ${report.stock_status || 'Stock status should be confirmed before assignment.'}`
+}
+
 export default function ReportDetailsPage() {
   const { id } = useParams()
-  const { reports, updateReport } = useData()
+  const { reports, locations, updateReport } = useData()
   const report = reports.find((item) => String(item.id) === String(id))
+  const location = locations.find((item) => item.id === report?.location_id)
 
   if (!report) {
     return (
@@ -105,6 +126,23 @@ export default function ReportDetailsPage() {
           <p><strong>Stock status:</strong> {report.stock_status || 'Not provided'}</p>
           <p><strong>Next action:</strong> {report.next_action || 'Awaiting review'}</p>
           <p><strong>Notes:</strong> {report.notes || 'No notes'}</p>
+        </section>
+
+        <section className="panel ai-report-summary wide">
+          <div className="panel-header">
+            <h2>AI report summary</h2>
+            <Sparkles size={20} />
+          </div>
+          <div className="detail-grid">
+            <p><strong>Affected people:</strong> {countValue(report.population_affected)}</p>
+            <p><strong>Priority:</strong> {report.priority}</p>
+            <p><strong>Route/access:</strong> {reportRouteSuggestion(report, location)}</p>
+            <p><strong>Resource suggestion:</strong> {reportResourceSuggestion(report)}</p>
+          </div>
+          <p className="next-step-note">
+            <Route size={18} />
+            {report.next_action || 'Manager should review this AI summary before assigning a team.'}
+          </p>
         </section>
       </div>
 

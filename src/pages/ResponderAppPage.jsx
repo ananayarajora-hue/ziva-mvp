@@ -1,4 +1,4 @@
-import { Download, FilePlus2, Smartphone } from 'lucide-react'
+import { Camera, Download, FilePlus2, Mic, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -45,6 +45,16 @@ export default function ResponderAppPage() {
               <span>Offline queue</span>
               <strong>0 drafts waiting</strong>
               <small>Uploads when signal returns</small>
+            </div>
+            <div className="phone-bottom-tools" aria-label="Evidence shortcuts">
+              <button onClick={() => setMessage('Camera evidence shortcut opened in this phone preview.')}>
+                <Camera size={18} />
+                Photo
+              </button>
+              <button onClick={() => setMessage('Voice note shortcut opened in this phone preview.')}>
+                <Mic size={18} />
+                Voice
+              </button>
             </div>
           </section>
         </div>

@@ -38,6 +38,30 @@ function statCount(locations, reports, requests, organisations) {
   ]
 }
 
+function affectedPeople(report) {
+  const count = report?.population_affected || report?.population_total
+  return count ? count.toLocaleString() : 'Unknown'
+}
+
+function routeGuidance(location) {
+  if (['closed', 'unsafe'].includes(location.road_status)) {
+    return `Do not assign a standard road route. ${location.road_warning} Use the AI Planner to review an alternative access route or specialist deployment.`
+  }
+  if (location.road_status === 'partial') {
+    return `Use alternative access and confirm conditions before dispatch. ${location.road_warning}`
+  }
+  return `Road route can be considered with manager approval. ${location.road_warning}`
+}
+
+function actionGuidance(location, report) {
+  if (report?.next_action) return report.next_action
+  if (location.road_status === 'closed') {
+    return 'Escalate for alternative access, evacuation support, and partner dispatch before assigning a field team.'
+  }
+  if (!location.assessed) return 'Send an assessment team before assigning bulk relief stock.'
+  return 'Review, assign an owner, and approve a route before dispatch.'
+}
+
 export default function DashboardPage() {
   const navigate = useNavigate()
   const {
@@ -215,7 +239,7 @@ export default function DashboardPage() {
                 </button>
               )}
               <button className="primary" onClick={() => navigate(`/planner?to=${selectedAlert.id}`)}>
-                Plan route
+                {['closed', 'unsafe'].includes(selectedAlert.road_status) ? 'Plan alternative' : 'Plan route'}
               </button>
             </>
           }
@@ -225,15 +249,23 @@ export default function DashboardPage() {
             <p><strong>Type:</strong> Community / affected location</p>
             <p><strong>Priority:</strong> {selectedAlert.priority}/5</p>
             <p><strong>Medical urgency:</strong> {selectedAlert.medical_urgency}</p>
+            <p><strong>Affected people:</strong> {affectedPeople(selectedReport)}</p>
             <p><strong>Road status:</strong> {selectedAlert.road_status}</p>
             <p><strong>Security:</strong> {selectedAlert.security_status}</p>
             <p><strong>Assessed:</strong> {selectedAlert.assessed ? 'Yes' : 'No'}</p>
           </div>
           <p className="warning-box">{selectedAlert.road_warning}</p>
+          <div className="ai-decision-card">
+            <h3>AI summary</h3>
+            <p><strong>Route:</strong> {routeGuidance(selectedAlert)}</p>
+            <p><strong>Resources:</strong> {selectedReport?.stock_status || 'No stock status reported yet.'}</p>
+            <p><strong>Manager action:</strong> {actionGuidance(selectedAlert, selectedReport)}</p>
+          </div>
           {selectedReport && (
             <div className="modal-section">
               <h3>Latest report</h3>
               <p>{selectedReport.notes}</p>
+              <p><strong>Affected people:</strong> {affectedPeople(selectedReport)}</p>
               <p><strong>Next action:</strong> {selectedReport.next_action}</p>
               <Link className="text-link" to={`/reports/${selectedReport.id}`}>
                 Open full report
