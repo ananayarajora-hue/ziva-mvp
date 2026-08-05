@@ -13,7 +13,11 @@ export function rankResourcePartners(request, organisations, inventory, location
   const longitude = requestLocation?.longitude ?? request.longitude
 
   return organisations
-    .filter((organisation) => organisation.owner_type === 'external_partner')
+    .filter(
+      (organisation) =>
+        organisation.owner_type === 'external_partner' &&
+        organisation.id !== request.requesting_organisation_id,
+    )
     .map((organisation) => {
       const stock = inventoryForOrganisation(
         inventory,

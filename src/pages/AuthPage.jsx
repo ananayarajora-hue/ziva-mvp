@@ -1,6 +1,7 @@
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import ZivaLogo from '../components/ZivaLogo.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
 export default function AuthPage({ mode }) {
@@ -33,12 +34,8 @@ export default function AuthPage({ mode }) {
   return (
     <main className="auth-page">
       <section className="auth-panel">
-        <div className="brand-block auth-brand">
-          <div className="brand-mark">Z</div>
-          <div>
-            <strong>Ziva</strong>
-            <span>Disaster coordination</span>
-          </div>
+        <div className="auth-brand">
+          <ZivaLogo />
         </div>
         <h1>{isSignup ? 'Create account' : 'Sign in'}</h1>
         <form onSubmit={handleSubmit} className="auth-form">

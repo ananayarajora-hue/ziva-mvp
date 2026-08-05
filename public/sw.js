@@ -1,5 +1,6 @@
-const CACHE_NAME = 'ziva-shell-v2'
-const SHELL = ['/', '/manifest.webmanifest']
+const CACHE_NAME = 'ziva-shell-v3'
+const BASE_URL = self.registration.scope
+const SHELL = [BASE_URL, `${BASE_URL}manifest.webmanifest`]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)))
@@ -21,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return
   event.respondWith(
     fetch(event.request).catch(() =>
-      caches.match(event.request).then((match) => match || caches.match('/')),
+      caches.match(event.request).then((match) => match || caches.match(BASE_URL)),
     ),
   )
 })

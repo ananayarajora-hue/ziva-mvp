@@ -1,18 +1,24 @@
 insert into public.organisations (
   id, name, owner_type, organisation_type, activity, location_name,
-  latitude, longitude, status, deployment_summary
+  latitude, longitude, status, deployment_summary, map_layer,
+  activity_short, families_reached, map_color
 ) values
-  ('00000000-0000-4000-8000-000000000001', 'Ziva Team Alpha', 'ziva_internal', 'Field response team', 'Rapid assessment and medical first response', 'Cebu Operations Centre', 10.3157, 123.8854, 'available', 'Standby at Cebu Operations Centre'),
-  ('00000000-0000-4000-8000-000000000002', 'Ziva Operations Desk', 'ziva_internal', 'Coordination cell', 'Verification, routing, approvals, and partner requests', 'Cebu Operations Centre', 10.3157, 123.8854, 'active', 'Managing report verification and dispatch approvals'),
-  ('00000000-0000-4000-8000-000000000003', 'WaterAid Cebu', 'external_partner', 'NGO', 'Water trucking and purification support', 'Barangay Mabini', 10.3529, 123.8921, 'active', 'One truck assigned to Mabini'),
-  ('00000000-0000-4000-8000-000000000004', 'Cebu Health Cluster', 'external_partner', 'Cluster partner', 'Clinic support and medicine restock', 'Barangay Guadalupe', 10.3341, 123.8742, 'active', 'Clinic support team in Guadalupe'),
-  ('00000000-0000-4000-8000-000000000005', 'Relief Kitchen Cebu', 'external_partner', 'NGO', 'Food distribution', 'Carreta', 10.3149, 123.9104, 'available', 'Mobile kitchen available for reassignment'),
-  ('00000000-0000-4000-8000-000000000006', 'ShelterLink Philippines', 'external_partner', 'NGO', 'Emergency shelter support', 'Lahug', 10.3368, 123.8988, 'available', 'Shelter team awaiting tasking')
+  ('00000000-0000-4000-8000-000000000001', 'Ziva Team Alpha', 'ziva_internal', 'Field response team', 'Rapid assessment and medical first response', 'Cebu Operations Centre', 10.3157, 123.8854, 'available', 'Standby at Cebu Operations Centre', 'Rescue', 'Ziva medical route team', 0, '#ff6b3d'),
+  ('00000000-0000-4000-8000-000000000002', 'Ziva Operations Desk', 'ziva_internal', 'Coordination cell', 'Verification, routing, approvals, and partner requests', 'Cebu Operations Centre', 10.3157, 123.8854, 'active', 'Managing report verification and dispatch approvals', 'Assessment', 'Operations desk', 0, '#f2c94c'),
+  ('00000000-0000-4000-8000-000000000003', 'WaterAid Cebu', 'external_partner', 'NGO', 'Water trucking and purification support', 'Barangay Mabini', 10.3529, 123.8921, 'active', 'One truck assigned to Mabini', 'Relief', 'Water relief team', 280, '#7c3aed'),
+  ('00000000-0000-4000-8000-000000000004', 'Cebu Health Cluster', 'external_partner', 'Cluster partner', 'Clinic support and medicine restock', 'Barangay Guadalupe', 10.3341, 123.8742, 'active', 'Clinic support team in Guadalupe', 'Medical', 'Medical support unit', 145, '#2878d8'),
+  ('00000000-0000-4000-8000-000000000005', 'WFP Food Distribution Charlie', 'external_partner', 'NGO', 'Food distribution', 'Carreta', 10.3149, 123.9104, 'available', 'Food distribution team available for reassignment', 'Food', 'Food Distribution Charlie', 450, '#36b46c'),
+  ('00000000-0000-4000-8000-000000000006', 'Philippine Red Cross Flood Relief Alpha', 'external_partner', 'NGO', 'Flood relief and rescue support', 'Barangay Pasil', 10.2943, 123.8939, 'active', 'Flood relief team monitoring closed-road evacuation zone', 'Rescue', 'Flood Relief Team Alpha', 210, '#ff6b3d'),
+  ('00000000-0000-4000-8000-000000000007', 'UNICEF Medical Unit Bravo', 'external_partner', 'UN agency', 'Mobile health kit deployment and child protection checks', 'Barangay Guadalupe', 10.3341, 123.8742, 'active', 'Medical Unit Bravo is supporting clinic overflow in Guadalupe', 'Medical', 'Medical Unit Bravo', 320, '#2878d8')
 on conflict (id) do update set
   name = excluded.name,
   activity = excluded.activity,
   status = excluded.status,
-  deployment_summary = excluded.deployment_summary;
+  deployment_summary = excluded.deployment_summary,
+  map_layer = excluded.map_layer,
+  activity_short = excluded.activity_short,
+  families_reached = excluded.families_reached,
+  map_color = excluded.map_color;
 
 insert into public.locations (
   id, name, latitude, longitude, need, need_category, medical_urgency,
@@ -39,13 +45,14 @@ insert into public.inventory (
   ('00000000-0000-4000-8000-000000000002', 'medical_vehicle', '4x4 Medical Response Unit', 1, 0, 'vehicle', 'Ready for field movement'),
   ('00000000-0000-4000-8000-000000000002', 'utility_truck', 'High-clearance utility truck', 1, 0, 'vehicle', 'Use for partial roads'),
   ('00000000-0000-4000-8000-000000000002', 'medical_kits', 'Responder medical kits', 18, 4, 'kits', 'Prioritise urgent care sites'),
-  ('00000000-0000-4000-8000-000000000002', 'water_packs', 'Water purification packs', 240, 80, 'packs', 'Suitable for Mabini route'),
+  ('00000000-0000-4000-8000-000000000002', 'water_packs', 'Water purification packs', 42, 498, 'packs', 'Critical shortage; AI flags for immediate review'),
   ('00000000-0000-4000-8000-000000000002', 'food_packs', 'Food packs', 420, 160, 'packs', 'Ready for partner delivery'),
   ('00000000-0000-4000-8000-000000000002', 'shelter_kits', 'Shelter kits', 90, 35, 'kits', 'Can support temporary shelter requests'),
   ('00000000-0000-4000-8000-000000000003', 'water_packs', 'Water purification packs', 320, 120, 'packs', 'Partner water stock'),
   ('00000000-0000-4000-8000-000000000004', 'medical_kits', 'Responder medical kits', 26, 10, 'kits', 'Partner clinic stock'),
   ('00000000-0000-4000-8000-000000000005', 'food_packs', 'Food packs', 850, 300, 'packs', 'Mobile kitchen stock'),
-  ('00000000-0000-4000-8000-000000000006', 'shelter_kits', 'Shelter kits', 180, 40, 'kits', 'Emergency shelter stock')
+  ('00000000-0000-4000-8000-000000000006', 'shelter_kits', 'Shelter kits', 180, 40, 'kits', 'Emergency shelter stock'),
+  ('00000000-0000-4000-8000-000000000007', 'medical_kits', 'Responder medical kits', 6, 34, 'kits', 'UNICEF field-unit stock is running low')
 on conflict (organisation_id, resource_key) do update set
   item_name = excluded.item_name,
   available = excluded.available,
@@ -155,6 +162,15 @@ insert into public.resource_requests (
     'Water distribution stock is below half-day coverage.',
     'pending_review', '00000000-0000-4000-8000-000000000003',
     now() - interval '10 minutes'
+  ),
+  (
+    '20000000-0000-4000-8000-000000000003', 'REQ-1003',
+    '10000000-0000-4000-8000-000000000004', 'guadalupe',
+    '00000000-0000-4000-8000-000000000007', 'medical_kits',
+    'Responder medical kits', 24, 'High',
+    'UNICEF Medical Unit Bravo reports six kits left while clinic overflow is increasing.',
+    'pending_review', '00000000-0000-4000-8000-000000000004',
+    now() - interval '3 minutes'
   )
 on conflict (id) do update set
   reason = excluded.reason,
@@ -179,6 +195,14 @@ insert into public.resource_request_events (
     '00000000-0000-4000-8000-000000000003',
     'AI scan recommends WaterAid Cebu because it has the matching water stock and already works near Mabini.',
     now() - interval '8 minutes'
+  ),
+  (
+    '21000000-0000-4000-8000-000000000003',
+    '20000000-0000-4000-8000-000000000003',
+    'ai_scan',
+    '00000000-0000-4000-8000-000000000004',
+    'AI scan recommends Cebu Health Cluster because it has enough medical kits, is near Guadalupe, and UNICEF has low local stock.',
+    now() - interval '2 minutes'
   )
 on conflict (id) do update set
   note = excluded.note,

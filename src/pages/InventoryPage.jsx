@@ -1,9 +1,34 @@
-import { Boxes, TrendingDown, Truck } from 'lucide-react'
+import { AlertTriangle, Boxes, Droplets, Package, Pill, TrendingDown, Truck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Badge from '../components/Badge.jsx'
 import { useData } from '../context/DataContext.jsx'
 
+const mainResources = [
+  { key: 'food_packs', label: 'Food packs', icon: Package, threshold: 500 },
+  { key: 'water_packs', label: 'Water purification packs', icon: Droplets, threshold: 500 },
+  { key: 'medical_kits', label: 'Responder medical kits', icon: Pill, threshold: 25 },
+]
+
+function resourceSummary(inventory, key) {
+  const rows = inventory.filter((item) => item.resource_key === key)
+  return rows.reduce(
+    (summary, item) => ({
+      available: summary.available + Number(item.available || 0),
+      deployed: summary.deployed + Number(item.deployed || 0),
+      reserved: summary.reserved + Number(item.reserved || 0),
+      unit: item.unit || summary.unit,
+      rows: [...summary.rows, item],
+    }),
+    { available: 0, deployed: 0, reserved: 0, unit: 'units', rows: [] },
+  )
+}
+
 export default function InventoryPage() {
-  const { inventory, deployments } = useData()
+  const { inventory, deployments, requests, reports } = useData()
+  const incomingRequest =
+    requests.find((request) => request.requesting_organisation?.name === 'UNICEF Medical Unit Bravo') ||
+    requests.find((request) => request.status !== 'fulfilled')
+  const incomingReport = reports.find((report) => report.id === incomingRequest?.report_id)
 
   return (
     <section className="page">
@@ -14,6 +39,60 @@ export default function InventoryPage() {
         </div>
         <span className="pill blue">{deployments.length} active deployment records</span>
       </div>
+
+      <section className="main-resource-strip" aria-label="Main resource status">
+        {mainResources.map(({ key, label, icon: Icon, threshold }) => {
+          const summary = resourceSummary(inventory, key)
+          const total = summary.available + summary.deployed + summary.reserved
+          const percent = total ? Math.round((summary.available / total) * 100) : 0
+          const critical = summary.available <= threshold
+          return (
+            <article className={`main-resource-card ${critical ? 'critical' : ''}`} key={key}>
+              <header>
+                <Icon size={22} />
+                <Badge value={critical ? 'critical' : 'active'}>
+                  {critical ? 'Critical shortage' : 'In stock'}
+                </Badge>
+              </header>
+              <h2>{label}</h2>
+              <p>
+                <strong>{summary.available.toLocaleString()}</strong>
+                <span>{summary.unit} available</span>
+              </p>
+              <div className="stock-meter">
+                <i style={{ width: `${Math.max(percent, 4)}%` }} />
+              </div>
+              <small>
+                {summary.deployed.toLocaleString()} deployed · {summary.reserved.toLocaleString()} reserved
+              </small>
+              {critical && (
+                <div className="critical-stock-box">
+                  <AlertTriangle size={17} />
+                  Below operating threshold. AI flags this for immediate review.
+                </div>
+              )}
+            </article>
+          )
+        })}
+      </section>
+
+      {incomingRequest && (
+        <section className="panel incoming-request-panel">
+          <div>
+            <p className="eyebrow">Incoming partner request</p>
+            <h2>{incomingRequest.requesting_organisation?.name || 'Partner organisation'} needs {incomingRequest.resource_label.toLowerCase()}</h2>
+            <p>
+              {incomingRequest.quantity} requested for {incomingReport?.location_name || 'affected community'}.
+              {incomingReport?.population_affected
+                ? ` ${incomingReport.population_affected.toLocaleString()} people affected.`
+                : ''}
+            </p>
+          </div>
+          <Link className="primary button-link" to={`/inventory/requests/${incomingRequest.id}`}>
+            Review acceptance decision
+          </Link>
+        </section>
+      )}
 
       <section className="panel">
         <div className="panel-header">

@@ -7,18 +7,38 @@ const markerColors = {
   start: '#0b3b66',
 }
 
+const layerColors = {
+  Relief: '#7c3aed',
+  Medical: '#2878d8',
+  Food: '#36b46c',
+  Rescue: '#ff6b3d',
+  Assessment: '#f2c94c',
+}
+
 function markerClass(status) {
   if (status === 'critical') return 'critical'
   if (status === 'warning') return 'warning'
   return 'active'
 }
 
+function organisationLayer(organisation) {
+  if (organisation.map_layer) return organisation.map_layer
+  const text = `${organisation.activity} ${organisation.organisation_type}`.toLowerCase()
+  if (text.includes('medical') || text.includes('clinic')) return 'Medical'
+  if (text.includes('food') || text.includes('kitchen')) return 'Food'
+  if (text.includes('rescue') || text.includes('shelter')) return 'Rescue'
+  if (text.includes('assessment')) return 'Assessment'
+  return 'Relief'
+}
+
 export default function ZivaMap({
   locations = [],
+  organisations = [],
   route = null,
   selectedLocationId,
   onLocationClick,
   height = 420,
+  showOperationsOverlay = false,
 }) {
   const routePoints = route?.stops?.length
     ? [
@@ -26,9 +46,20 @@ export default function ZivaMap({
         ...route.stops.map((stop) => [stop.latitude, stop.longitude]),
       ]
     : []
+  const activeDeployments = organisations
+    .filter((organisation) => organisation.owner_type === 'external_partner')
+    .filter((organisation) => organisation.status !== 'offline')
+    .slice(0, 4)
+  const assessedCount = locations.filter((location) => location.assessed).length
+  const riskCount = locations.filter((location) =>
+    ['closed', 'unsafe'].includes(location.road_status),
+  ).length
 
   return (
-    <div className="map-frame" style={{ minHeight: height }}>
+    <div
+      className={`map-frame ${showOperationsOverlay ? 'operations-map blinking-map' : ''}`}
+      style={{ minHeight: height }}
+    >
       <MapContainer
         center={[10.3298, 123.9044]}
         zoom={12}
@@ -84,7 +115,82 @@ export default function ZivaMap({
             </CircleMarker>
           )
         })}
+        {showOperationsOverlay &&
+          activeDeployments.map((organisation) => {
+            const layer = organisationLayer(organisation)
+            const color = organisation.map_color || layerColors[layer] || '#7c3aed'
+            return (
+              <CircleMarker
+                key={organisation.id}
+                center={[organisation.latitude, organisation.longitude]}
+                radius={8}
+                pathOptions={{
+                  className: 'organisation-marker',
+                  color,
+                  fillColor: color,
+                  fillOpacity: 0.96,
+                  weight: 3,
+                }}
+              >
+                <Tooltip direction="right" permanent>
+                  {organisation.location_name}
+                </Tooltip>
+                <Popup>
+                  <strong>{organisation.name}</strong>
+                  <br />
+                  {organisation.activity}
+                  <br />
+                  Status: {organisation.status}
+                </Popup>
+              </CircleMarker>
+            )
+          })}
       </MapContainer>
+      {showOperationsOverlay && (
+        <>
+          <div className="map-layer-panel">
+            <span>Map layers</span>
+            <strong>Teams</strong>
+            <strong>Assessments</strong>
+            <strong>Risk zones</strong>
+            <strong>Resources</strong>
+          </div>
+          <div className="map-deployment-panel">
+            <span>Deployments ({activeDeployments.length})</span>
+            {activeDeployments.map((organisation) => {
+              const layer = organisationLayer(organisation)
+              const color = organisation.map_color || layerColors[layer] || '#7c3aed'
+              return (
+                <p key={organisation.id}>
+                  <i style={{ background: color }} />
+                  <strong>{organisation.activity_short || organisation.name}</strong>
+                  <small>{organisation.name}</small>
+                </p>
+              )
+            })}
+          </div>
+          <div className="map-command-card">
+            <strong>Cebu operations</strong>
+            <span>Click markers for details</span>
+            <div>
+              <b>{activeDeployments.length}</b>
+              <b>{assessedCount}</b>
+              <b>{riskCount}</b>
+            </div>
+            <small>Deploy · Assess · Risks</small>
+          </div>
+          <div className="map-legend-panel">
+            <span className="online-dot">Online</span>
+            <strong>Legend</strong>
+            {Object.entries(layerColors).map(([label, color]) => (
+              <p key={label}>
+                <i style={{ background: color }} />
+                {label}
+              </p>
+            ))}
+          </div>
+        </>
+      )}
       {route?.stops?.length ? (
         <div className="map-status">
           {route.estimatedTravelMinutes} min route, {route.estimatedDistanceKm} km

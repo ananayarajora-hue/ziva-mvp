@@ -12,6 +12,10 @@ create table if not exists public.organisations (
   status text not null default 'available'
     check (status in ('available', 'active', 'deployed', 'offline')),
   deployment_summary text not null default '',
+  map_layer text,
+  activity_short text,
+  families_reached integer not null default 0,
+  map_color text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

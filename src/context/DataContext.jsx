@@ -6,7 +6,7 @@ import * as repository from '../services/zivaRepository'
 import { useAuth } from './AuthContext.jsx'
 
 const DataContext = createContext(null)
-const DEMO_WORKSPACE_KEY = 'ziva-demo-workspace-v3'
+const DEMO_WORKSPACE_KEY = 'ziva-demo-workspace-v4'
 const useDemoWorkspace = isDemoMode || !isSupabaseConfigured
 
 function loadDemoWorkspace() {

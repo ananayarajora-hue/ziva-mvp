@@ -9,6 +9,7 @@ import ReportsPage from './pages/ReportsPage.jsx'
 import ReportDetailsPage from './pages/ReportDetailsPage.jsx'
 import ResourceRequestsPage from './pages/ResourceRequestsPage.jsx'
 import InventoryPage from './pages/InventoryPage.jsx'
+import InventoryRequestDecisionPage from './pages/InventoryRequestDecisionPage.jsx'
 import OrganisationsPage from './pages/OrganisationsPage.jsx'
 import SharedInfoPage from './pages/SharedInfoPage.jsx'
 import ResponderAppPage from './pages/ResponderAppPage.jsx'
@@ -43,6 +44,7 @@ function AppRoutes() {
         <Route path="reports/:id" element={<ReportDetailsPage />} />
         <Route path="resource-requests" element={<ResourceRequestsPage />} />
         <Route path="inventory" element={<InventoryPage />} />
+        <Route path="inventory/requests/:requestId" element={<InventoryRequestDecisionPage />} />
         <Route path="organisations" element={<OrganisationsPage />} />
         <Route path="shared-info" element={<SharedInfoPage />} />
         <Route path="responder" element={<ResponderAppPage />} />

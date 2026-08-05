@@ -4,9 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import Badge from '../components/Badge.jsx'
 import Modal from '../components/Modal.jsx'
 import ZivaMap from '../components/ZivaMap.jsx'
+import ZivaLogo from '../components/ZivaLogo.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { buildAiScan } from '../lib/aiScan'
-import { hoursSince } from '../lib/routeEngine'
+import { buildRoute, hoursSince } from '../lib/routeEngine'
 
 function statCount(locations, reports, requests, organisations) {
   return [
@@ -71,6 +72,7 @@ export default function DashboardPage() {
     () => buildAiScan({ locations, reports, requests, organisations, inventory }),
     [locations, reports, requests, organisations, inventory],
   )
+  const suggestedDeployments = useMemo(() => buildRoute(locations).stops, [locations])
 
   if (loading) return <div className="page">Loading workspace...</div>
   const topInsights = aiInsights.slice(0, 3)
@@ -81,6 +83,10 @@ export default function DashboardPage() {
         <div>
           <p className="eyebrow">Operations dashboard</p>
           <h1>Today's response picture</h1>
+        </div>
+        <div className="dashboard-brand-card">
+          <ZivaLogo compact />
+          <span>Live coordination view</span>
         </div>
         <button className="primary" onClick={() => navigate('/planner')}>
           <Sparkles size={18} />
@@ -98,9 +104,11 @@ export default function DashboardPage() {
         </div>
         <ZivaMap
           locations={locations}
+          organisations={organisations}
           selectedLocationId={selectedAlert?.id}
           onLocationClick={setSelectedAlert}
           height={560}
+          showOperationsOverlay
         />
       </section>
 
@@ -122,6 +130,22 @@ export default function DashboardPage() {
                   <small>{location.need} · {location.road_status} road</small>
                 </span>
                 <Badge value={location.status}>{location.status}</Badge>
+              </button>
+            ))}
+          </div>
+          <div className="suggested-deployments">
+            <h3>Suggested deployments</h3>
+            {suggestedDeployments.map((stop) => (
+              <button
+                key={stop.id}
+                className="deployment-suggestion-row"
+                onClick={() => navigate(`/planner?to=${stop.id}`)}
+              >
+                <span>
+                  <strong>{stop.order}. {stop.name}</strong>
+                  <small>{stop.reason}</small>
+                </span>
+                <small>{stop.travelMinutes} min</small>
               </button>
             ))}
           </div>

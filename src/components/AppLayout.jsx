@@ -13,6 +13,7 @@ import {
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useData } from '../context/DataContext.jsx'
+import ZivaLogo from './ZivaLogo.jsx'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', icon: Home },
@@ -33,13 +34,7 @@ export default function AppLayout() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand-block">
-          <div className="brand-mark">Z</div>
-          <div>
-            <strong>Ziva</strong>
-            <span>Disaster coordination</span>
-          </div>
-        </div>
+        <ZivaLogo />
         <nav className="nav-list" aria-label="Main navigation">
           {links.map(({ to, label, icon: Icon }) => {
             const isActive = location.pathname === to || location.pathname.startsWith(`${to}/`)
