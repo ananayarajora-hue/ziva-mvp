@@ -546,6 +546,42 @@ export const demoRequestEvents = [
   },
 ]
 
+export const demoDeployments = [
+  {
+    id: 'deployment-1',
+    organisation_id: 'org-health',
+    resource_request_id: 'request-1',
+    location_id: 'san-roque',
+    resource_key: 'medical_kits',
+    quantity: 12,
+    status: 'dispatched',
+    dispatched_at: ago(0.4),
+    created_at: ago(0.4),
+  },
+  {
+    id: 'deployment-2',
+    organisation_id: 'org-wateraid',
+    resource_request_id: 'request-2',
+    location_id: 'mabini',
+    resource_key: 'water_packs',
+    quantity: 150,
+    status: 'reserved',
+    dispatched_at: null,
+    created_at: ago(0.2),
+  },
+  {
+    id: 'deployment-3',
+    organisation_id: 'org-kitchen',
+    resource_request_id: null,
+    location_id: 'talamban',
+    resource_key: 'food_packs',
+    quantity: 220,
+    status: 'dispatched',
+    dispatched_at: ago(1.5),
+    created_at: ago(1.5),
+  },
+]
+
 export const demoSharedInformation = [
   {
     id: 'info-1',
@@ -589,7 +625,7 @@ export function createDemoWorkspace() {
     inventory: structuredClone(demoInventory),
     requests: structuredClone(demoRequests),
     requestEvents: structuredClone(demoRequestEvents),
-    deployments: [],
+    deployments: structuredClone(demoDeployments),
     alertReviews: [],
     routePlans: [],
     attachments: [],

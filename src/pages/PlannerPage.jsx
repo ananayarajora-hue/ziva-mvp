@@ -8,7 +8,7 @@ import { buildAiScan } from '../lib/aiScan'
 import { buildRoute, formatMinutes } from '../lib/routeEngine'
 
 export default function PlannerPage() {
-  const { locations, reports, inventory, organisations, saveRoute, approveRoute, routePlans } =
+  const { locations, reports, inventory, organisations, requests, rankPartners, saveRoute, approveRoute, routePlans } =
     useData()
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('to') || ''
@@ -22,8 +22,8 @@ export default function PlannerPage() {
     [locations, selectedId, alternative],
   )
   const aiInsights = useMemo(
-    () => buildAiScan({ locations, reports, inventory, organisations }),
-    [locations, reports, inventory, organisations],
+    () => buildAiScan({ locations, reports, requests, inventory, organisations }),
+    [locations, reports, requests, inventory, organisations],
   )
   const latestApproved = routePlans.find((plan) => plan.status === 'approved')
   const medicalStock = inventory
@@ -36,6 +36,16 @@ export default function PlannerPage() {
     (organisation) =>
       organisation.owner_type === 'external_partner' && organisation.status !== 'offline',
   ).length
+  const openRequests = requests.filter((request) => request.status !== 'fulfilled')
+  const pendingRequest = openRequests[0]
+  const partnerSuggestion = pendingRequest ? rankPartners(pendingRequest)[0] : null
+  const routeProgress = route.stops.length
+    ? Math.round(
+        (route.stops.filter((stop) => stop.assessed || stop.community_reached).length /
+          route.stops.length) *
+          100,
+      )
+    : 0
 
   async function saveAndApprove() {
     if (!route.stops.length) return
@@ -204,6 +214,53 @@ export default function PlannerPage() {
           </div>
         </section>
       </div>
+
+      <section className="planner-suggestion-board">
+        <article className="panel suggestion-section">
+          <p className="eyebrow">Typhoon response · route</p>
+          <h2>Route suggestion</h2>
+          <strong>{route.stops.length ? route.stops.map((stop) => stop.name).join(' → ') : 'No safe route'}</strong>
+          <p>
+            Starts at {route.start.name}, covers {route.estimatedDistanceKm || 0} km, and takes{' '}
+            {formatMinutes(route.estimatedTravelMinutes || 0)} before manager assignment.
+          </p>
+        </article>
+        <article className="panel suggestion-section">
+          <p className="eyebrow">Typhoon response · resources</p>
+          <h2>Resource suggestion</h2>
+          {pendingRequest ? (
+            <>
+              <strong>{pendingRequest.quantity} {pendingRequest.resource_label}</strong>
+              <p>
+                Send to {partnerSuggestion?.name || 'next available partner'}.
+                {partnerSuggestion
+                  ? ` ${partnerSuggestion.available} available, ${partnerSuggestion.distance.toFixed(1)} km away.`
+                  : ' AI needs updated stock before dispatch.'}
+              </p>
+            </>
+          ) : (
+            <p>No open resource requests need dispatch.</p>
+          )}
+        </article>
+        <article className="panel suggestion-section">
+          <p className="eyebrow">Typhoon response · organisations</p>
+          <h2>Organisation suggestion</h2>
+          <strong>{activePartners} active partner organisations</strong>
+          <p>
+            Prioritise Ziva Team Alpha for assessment/medical movement and use the nearest
+            partner with matching stock for restock support.
+          </p>
+        </article>
+        <article className="panel suggestion-section">
+          <p className="eyebrow">Typhoon response · progress</p>
+          <h2>Progress suggestion</h2>
+          <strong>{routeProgress}% of suggested stops have coverage signals</strong>
+          <p>
+            {unassignedReports} unassigned report{unassignedReports === 1 ? '' : 's'} still need
+            manager review before field assignment.
+          </p>
+        </article>
+      </section>
     </section>
   )
 }

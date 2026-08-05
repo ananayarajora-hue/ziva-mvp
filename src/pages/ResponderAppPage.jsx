@@ -1,7 +1,10 @@
 import { Download, FilePlus2, Smartphone } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 export default function ResponderAppPage() {
+  const [message, setMessage] = useState('')
+
   return (
     <section className="page responder-page">
       <div className="page-heading">
@@ -9,6 +12,7 @@ export default function ResponderAppPage() {
           <p className="eyebrow">Field responder PWA</p>
           <h1>Responder app preview</h1>
         </div>
+        {message && <span className="pill success">{message}</span>}
         <Link className="button-link primary" to="/responder/report">
           <FilePlus2 size={18} />
           New assessment
@@ -30,8 +34,12 @@ export default function ResponderAppPage() {
             </div>
             <div className="phone-actions">
               <Link to="/responder/report">Submit report</Link>
-              <button>Save offline draft</button>
-              <button>Request resources</button>
+              <button onClick={() => setMessage('Offline draft saved on this phone preview.')}>
+                Save offline draft
+              </button>
+              <button onClick={() => setMessage('Resource request shortcut opened. Use New assessment to submit it.')}>
+                Request resources
+              </button>
             </div>
             <div className="phone-card">
               <span>Offline queue</span>

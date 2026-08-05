@@ -6,7 +6,7 @@ import * as repository from '../services/zivaRepository'
 import { useAuth } from './AuthContext.jsx'
 
 const DataContext = createContext(null)
-const DEMO_WORKSPACE_KEY = 'ziva-demo-workspace-v4'
+const DEMO_WORKSPACE_KEY = 'ziva-demo-workspace-v5'
 const useDemoWorkspace = isDemoMode || !isSupabaseConfigured
 
 function loadDemoWorkspace() {
@@ -332,6 +332,26 @@ export function DataProvider({ children }) {
     await refresh()
   }
 
+  async function updateInventoryItem(inventoryId, patch) {
+    if (useDemoWorkspace) {
+      updateDemo((current) => ({
+        ...current,
+        inventory: current.inventory.map((item) =>
+          item.id === inventoryId
+            ? {
+                ...item,
+                ...patch,
+                updated_at: new Date().toISOString(),
+              }
+            : item,
+        ),
+      }))
+      return
+    }
+    await repository.updateInventoryItem(inventoryId, patch)
+    await refresh()
+  }
+
   async function submitReport(form, files = []) {
     if (useDemoWorkspace) {
       updateDemo((current) => {
@@ -445,6 +465,7 @@ export function DataProvider({ children }) {
       saveRoute,
       approveRoute,
       updateReport,
+      updateInventoryItem,
       submitReport,
       resetDemoWorkspace,
       useDemoWorkspace,

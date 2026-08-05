@@ -208,6 +208,48 @@ on conflict (id) do update set
   note = excluded.note,
   organisation_id = excluded.organisation_id;
 
+insert into public.deployments (
+  id, organisation_id, resource_request_id, location_id, resource_key,
+  quantity, status, dispatched_at, created_at
+) values
+  (
+    '22000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000004',
+    '20000000-0000-4000-8000-000000000001',
+    'san-roque',
+    'medical_kits',
+    12,
+    'dispatched',
+    now() - interval '24 minutes',
+    now() - interval '24 minutes'
+  ),
+  (
+    '22000000-0000-4000-8000-000000000002',
+    '00000000-0000-4000-8000-000000000003',
+    '20000000-0000-4000-8000-000000000002',
+    'mabini',
+    'water_packs',
+    150,
+    'reserved',
+    null,
+    now() - interval '12 minutes'
+  ),
+  (
+    '22000000-0000-4000-8000-000000000003',
+    '00000000-0000-4000-8000-000000000005',
+    null,
+    'talamban',
+    'food_packs',
+    220,
+    'dispatched',
+    now() - interval '90 minutes',
+    now() - interval '90 minutes'
+  )
+on conflict (id) do update set
+  status = excluded.status,
+  quantity = excluded.quantity,
+  dispatched_at = excluded.dispatched_at;
+
 insert into public.shared_information (id, title, category, content, source_name)
 values
   ('30000000-0000-4000-8000-000000000001', 'Cebu road access update', 'Access', 'Coastal access to Mabini remains passable for high-clearance trucks. Confirm bridge condition before dispatch.', 'Cebu Operations Centre'),

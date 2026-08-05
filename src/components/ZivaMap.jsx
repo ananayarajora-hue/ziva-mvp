@@ -163,8 +163,10 @@ export default function ZivaMap({
               return (
                 <p key={organisation.id}>
                   <i style={{ background: color }} />
-                  <strong>{organisation.activity_short || organisation.name}</strong>
-                  <small>{organisation.name}</small>
+                  <span>
+                    <strong>{organisation.activity_short || organisation.name}</strong>
+                    <small>{organisation.name}</small>
+                  </span>
                 </p>
               )
             })}

@@ -144,6 +144,18 @@ export async function updateReport(reportId, patch) {
   )
 }
 
+export async function updateInventoryItem(inventoryId, patch) {
+  const client = requireSupabase()
+  return unwrap(
+    await client
+      .from('inventory')
+      .update({ ...patch, updated_at: new Date().toISOString() })
+      .eq('id', inventoryId)
+      .select()
+      .single(),
+  )
+}
+
 export async function createRoutePlan(route, vehicle = '4x4') {
   const client = requireSupabase()
   const {
