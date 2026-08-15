@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEST="${1:-$HOME/ziva-mvp-run}"
+DEST="${1:-$HOME/ziva-disaster-response-run}"
 mkdir -p "$DEST"
 
 rsync -rtv \

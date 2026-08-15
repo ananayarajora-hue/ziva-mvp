@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ziva-mvp
+    name: ziva-disaster-response
     runtime: static
     plan: free
     buildCommand: npm install && npm run build

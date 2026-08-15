@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: process.env.GITHUB_PAGES === 'true' ? '/ziva-mvp/' : '/',
+  base: process.env.GITHUB_PAGES === 'true' ? '/ziva-disaster-response/' : '/',
   plugins: [react()],
   server: {
     host: true,
